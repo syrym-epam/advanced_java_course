@@ -58,6 +58,25 @@ services:
     depends_on:
       kafka:
         condition: service_healthy
+  mvc-service:
+    build:
+      context: ./mvc/
+      dockerfile: Dockerfile
+    environment:
+      - SPRING_DATASOURCE_URL=${MVC_SERVICE_DATASOURCE_URL}      
+      - SPRING_DATASOURCE_USER=${POSTGRES_USER}
+      - SPRING_DATASOURCE_PASS=${POSTGRES_PASSWORD}  
+      - SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE}
+    ports:
+      - "8085:8085"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8085/actuator/health/readiness | grep -q '\"status\":\"UP\"'; echo $?"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    depends_on:
+      product-db:
+        condition: service_healthy
   kafka:
     image: confluentinc/cp-kafka:7.5.0
     container_name: kafka

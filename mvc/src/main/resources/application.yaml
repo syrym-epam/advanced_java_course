@@ -1,0 +1,7 @@
+server:
+  port: 8085
+spring:
+  application:
+    name: mvc
+  profiles:
+    active: "${SPRING_PROFILES_ACTIVE:prod}"
